@@ -1,121 +1,183 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect, useState } from "react"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
-function App() {
-  const [count, setCount] = useState(0)
+const quizData = [
+  {
+    question: "1. What is the capital of India?",
+    options: ["Mumbai", "New Delhi", "Chennai", "Kolkata"],
+    answer: "New Delhi",
+  },
+  {
+    question: "2. Which planet is known as the Red Planet?",
+    options: ["Earth", "Mars", "Venus", "Jupiter"],
+    answer: "Mars",
+  },
+  {
+    question: "3. Which is the largest ocean in the world?",
+    options: [
+      "Atlantic Ocean",
+      "Indian Ocean",
+      "Pacific Ocean",
+      "Arctic Ocean",
+    ],
+    answer: "Pacific Ocean",
+  },
+  {
+    question: "4. Who wrote the National Anthem of India?",
+    options: [
+      "Mahatma Gandhi",
+      "Rabindranath Tagore",
+      "Jawaharlal Nehru",
+      "Subhas Chandra Bose",
+    ],
+    answer: "Rabindranath Tagore",
+  },
+]
+
+export default function App() {
+  const [username, setUsername] = useState("")
+  const [started, setStarted] = useState(false)
+  const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [score, setScore] = useState(0)
+  const [selectedOption, setSelectedOption] = useState("")
+  const [showResult, setShowResult] = useState(false)
+  const [questionTime, setQuestionTime] = useState(0)
+  const [totalTime, setTotalTime] = useState(0)
+
+  useEffect(() => {
+    if (!started || showResult) return
+
+    const timer = setInterval(() => {
+      setQuestionTime((prev) => prev + 1)
+      setTotalTime((prev) => prev + 1)
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [started, currentQuestion, showResult])
+
+  const startQuiz = () => {
+    if (username.trim() === "") {
+      alert("Please enter your name")
+      return
+    }
+    setStarted(true)
+  }
+
+  const handleOptionClick = (option) => {
+    if (selectedOption) return
+
+    setSelectedOption(option)
+
+    if (option === quizData[currentQuestion].answer) {
+      setScore((prev) => prev + 1)
+    }
+  }
+
+  const nextQuestion = () => {
+    if (currentQuestion < quizData.length - 1) {
+      setCurrentQuestion((prev) => prev + 1)
+      setSelectedOption("")
+      setQuestionTime(0)
+    } else {
+      setShowResult(true)
+    }
+  }
+
+  const restartQuiz = () => {
+    setUsername("")
+    setStarted(false)
+    setCurrentQuestion(0)
+    setScore(0)
+    setSelectedOption("")
+    setShowResult(false)
+    setQuestionTime(0)
+    setTotalTime(0)
+  }
+
+  const currentQuiz = quizData[currentQuestion]
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      {!started ? (
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6 space-y-4">
+            <h1 className="text-xl font-bold text-center">
+              Welcome to Quiz
+            </h1>
 
-      <div className="ticks"></div>
+            <Input
+              placeholder="Enter your name"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <Button className="w-full" onClick={startQuiz}>
+              Start Quiz
+            </Button>
+          </CardContent>
+        </Card>
+      ) : showResult ? (
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6 space-y-4 text-center">
+            <h2 className="text-xl font-bold">Quiz Completed</h2>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+            <p>
+              {username}, your score is {score}/{quizData.length}
+            </p>
+
+            <p>Total time: {totalTime} sec</p>
+
+            <Button onClick={restartQuiz}>Restart</Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="w-full max-w-xl">
+          <CardContent className="p-6 space-y-4">
+            <p>Player: {username}</p>
+            <p>Time for this question: {questionTime} sec</p>
+
+            <h2 className="font-semibold">
+              {currentQuiz.question}
+            </h2>
+
+            <div className="grid gap-2">
+              {currentQuiz.options.map((option, index) => {
+                const isCorrect =
+                  selectedOption && option === currentQuiz.answer
+                const isWrong =
+                  selectedOption === option &&
+                  option !== currentQuiz.answer
+
+                return (
+                  <Button
+                    key={index}
+                    variant="outline"
+                    onClick={() => handleOptionClick(option)}
+                    disabled={!!selectedOption}
+                    className={`${isCorrect ? "bg-green-200" : ""} ${
+                      isWrong ? "bg-red-200" : ""
+                    }`}
+                  >
+                    {option}
+                  </Button>
+                )
+              })}
+            </div>
+
+            <Button
+              onClick={nextQuestion}
+              disabled={!selectedOption}
+              className="w-full"
+            >
+              {currentQuestion === quizData.length - 1
+                ? "Finish"
+                : "Next"}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
   )
 }
-
-export default App
